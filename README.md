@@ -1,9 +1,35 @@
-# 自嘲熊 × 水豚噜噜 · 鼠标指针选图册
+# 动态鼠标指针选图册
 
-[打开动态审核页](https://iamdrivenbymywonderfullife.github.io/something/)　·　[双角色对照](https://iamdrivenbymywonderfullife.github.io/something/12格动图对照.html)　·　[12 项便携预览](https://iamdrivenbymywonderfullife.github.io/something/鼠标替换动态审核.html)
+[进入公开试用页](https://iamdrivenbymywonderfullife.github.io/something/)　·　[自嘲熊](https://iamdrivenbymywonderfullife.github.io/something/bear/)　·　[噜噜小橘叶](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=orange)　·　[噜噜棒棒糖](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=candy)
 
-按 12 种 Windows 鼠标状态对照角色动作。点击动图可移动试用，红点用于核对点击位置。可切换浅色、深色和透明格背景，也可试用 32、48、64 像素大小。
+两套独立选图，每套 12 种鼠标状态。点击动图可在深浅两种背景下移动试用，也可以按状态换图、保存图片或导出选择。无需登录或安装。
 
-[![12 种状态的静态概览，点击可看动图](overview.png)](https://iamdrivenbymywonderfullife.github.io/something/)
+[![点击进入在线试用页](overview.png)](https://iamdrivenbymywonderfullife.github.io/something/)
 
-左侧指针是 Windows 默认示例。网页只提供效果预览，不读取或修改访客的系统指针。角色与素材的权利归原作者或相应权利人所有。使用素材前请确认适用的授权范围。
+| 套装 | 指针造型 | 透明动图 | 初选下载 | 便携预览 |
+| --- | --- | ---: | --- | --- |
+| [自嘲熊](https://iamdrivenbymywonderfullife.github.io/something/bear/) | Windows 原指针 | [88 份](https://iamdrivenbymywonderfullife.github.io/something/bear/#all) | [12 项 ZIP，5.2 MiB](https://iamdrivenbymywonderfullife.github.io/something/packs/bear.zip) | [单文件 HTML](https://iamdrivenbymywonderfullife.github.io/something/bear/preview.html) |
+| [水豚噜噜](https://iamdrivenbymywonderfullife.github.io/something/lulu/) | [小橘叶](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=orange) / [棒棒糖](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=candy) | [113 份](https://iamdrivenbymywonderfullife.github.io/something/lulu/#all) | [12 项 ZIP，48.8 MiB](https://iamdrivenbymywonderfullife.github.io/something/packs/lulu.zip) | [单文件 HTML](https://iamdrivenbymywonderfullife.github.io/something/lulu/preview.html) |
+
+## 看效果、换图与分享
+
+- 在「指针试用」里点动图。用鼠标对准红点，或在触摸屏上按住滑动。可选 32、48 或 64 像素。
+- 「参考对照」按原截图顺序排好 12 格。「动图库」可以按编号、动作或用途查找。B 编号属于自嘲熊，L 编号属于水豚噜噜系列。
+- 点击「分享导出」可以复制当前组合的链接，或把 12 个状态的选择导出为文字。链接只包含编号、款式和试用尺寸。打开分享链接不会覆盖本机原有的选择。
+- 「下载初选」内含该角色的 12 份透明 APNG、GIF、独立指针标志、来源、审核表和离线 HTML。完整图库保留在网页中，两个角色的选择分别保存在当前浏览器。
+
+## 造型来源
+
+自嘲熊使用 Windows 默认指针的静态快照，按比例缩小后放在动图旁。深色底上的竖线和准星补了浅色边，蓝色圆环为静态示意。
+
+噜噜的 L022、L092、L123 都有头顶的小橘子，L042 里的橘子还围成了爱心。根据这些反复出现的图案，把叶尖用作点击点，橘子切面用作等待标志。棒棒糖款把糖棒尖端朝向左上，保留食指、文本竖线、准星和调整大小的箭头。暂无可靠的官方食物偏好资料，这两款只作为造型设计。
+
+参考 [新浪图集](https://k.sina.com.cn/article_2393857144_p8eaf5c78027013t46.html)、[搜狐表情合集](https://www.sohu.com/a/967459512_121118784) 和 [棒棒糖二创示例](https://www.bilibili.com/video/BV15Y1izxEVN/)。
+
+## 素材说明
+
+自嘲熊 88 份和噜噜 14 份原本透明，另有 99 份噜噜素材逐帧去背。部分原图含配字、水印或配角，快速动作和复杂轮廓可能有少量残留。APNG 扩展名为 .png，支持半透明边缘。GIF 的边缘稍硬。网页的轻量缩略图保留了每段动图的帧数和时长。
+
+[自嘲熊状态表](bear/review.csv)　·　[噜噜状态表](lulu/review.csv)　·　[全部动图与来源](动图编号与来源.csv)　·　[新旧编号对应](新旧编号对应.csv)
+
+网页仅供试用，不读取或修改访客的系统指针。素材权利归相应作者或权利人所有，使用素材前请确认适用的授权范围。
