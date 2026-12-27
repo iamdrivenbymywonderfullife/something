@@ -1,8 +1,19 @@
-# 动态鼠标指针选图册
+# 动态鼠标 · 自嘲熊与水豚噜噜
 
 [进入公开试用页](https://iamdrivenbymywonderfullife.github.io/something/)　·　[自嘲熊](https://iamdrivenbymywonderfullife.github.io/something/bear/)　·　[噜噜小橘叶](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=orange)　·　[噜噜棒棒糖](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=candy)
 
-两套独立选图，每套 12 种鼠标状态。点击动图可在深浅两种背景下移动试用，也可以按状态换图、保存图片或导出选择。无需登录或安装。
+两套独立选图，每套 12 种鼠标状态。先在网页或程序内预览，确认后才能启用桌面效果。无需登录，选图只在本机保存。
+
+## 下载桌面版
+
+| 平台 | 下载与说明 | 桌面效果 |
+| --- | --- | --- |
+| Windows 10 / 11 | [便携版 ZIP](https://iamdrivenbymywonderfullife.github.io/something/packs/animated-pointer-1.0.0.zip) · [使用说明和源码](windows/) | 使用 Windows 原生动画光标，关闭程序恢复已保存的指针。 |
+| macOS 12 及以上 | [通用版 ZIP](https://iamdrivenbymywonderfullife.github.io/something/packs/animated-pointer-macos-1.0.0.zip) · [使用说明和源码](macos/) | 同时支持 Apple 芯片和 Intel。保留系统指针，透明动图跟随鼠标。 |
+
+两版默认大小为 95，范围为 32–128。均支持 15 秒试用、保留单个状态、换图及导入方案。网页、Windows 和 Mac 可以通过链接或文字清单传递选图。Mac 的状态以编号对应，名称和用途与 Windows 有部分差异。
+
+Windows 程序未做代码签名。Mac 程序使用本地签名，未经 Apple 公证。下载前请查看对应平台的说明和校验值。
 
 [![点击进入在线试用页](overview.png)](https://iamdrivenbymywonderfullife.github.io/something/)
 
@@ -13,7 +24,7 @@
 
 ## 看效果、换图与分享
 
-- 在「指针试用」里点动图。用鼠标对准红点，或在触摸屏上按住滑动。默认以 96 个页面像素试用，可切换 32、48、64、80、96 或 128 像素。放大时，指针尖端保持原位。
+- 在「指针试用」里点动图。用鼠标对准红点，或在触摸屏上按住滑动。默认以 95 个页面像素试用，可切换 32、48、64、80、95 或 128 像素。放大时，指针尖端保持原位。
 - 「参考对照」按原截图顺序排好 12 格。「动图库」可以按编号、动作或用途查找。B 编号属于自嘲熊，L 编号属于水豚噜噜系列。
 - 点击「分享导出」可以复制当前组合的链接，或把 12 个状态的选择导出为文字。链接只包含编号、款式和试用尺寸。打开分享链接不会覆盖本机原有的选择。
 - 「下载初选」内含该角色的 12 份透明 APNG、GIF、独立指针标志、来源、审核表和离线 HTML。完整图库保留在网页中，两个角色的选择分别保存在当前浏览器。
