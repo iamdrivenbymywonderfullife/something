@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15-intel]
+        os: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -47,3 +47,34 @@ jobs:
             exit 1
           fi
           echo "::notice::$(tail -1 "$RUNNER_TEMP/engine.log") on $(uname -m), $(sw_vers -productVersion)"
+      - name: Check real windows, both characters, screenshots and dialogs
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! bash macos/build.sh --test 2>&1 | tee "$RUNNER_TEMP/window.log"; then
+            head -50 "$RUNNER_TEMP/window.log" | while IFS= read -r message; do echo "::error::$message"; done
+            exit 1
+          fi
+          echo "::notice::$(tail -1 "$RUNNER_TEMP/window.log") on $(uname -m), $(sw_vers -productVersion)"
+      - name: Build and validate universal app
+        if: matrix.os == 'macos-26'
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! bash macos/build.sh 2>&1 | tee "$RUNNER_TEMP/app.log"; then
+            head -50 "$RUNNER_TEMP/app.log" | while IFS= read -r message; do echo "::error::$message"; done
+            exit 1
+          fi
+          echo "::notice::$(tail -1 "$RUNNER_TEMP/app.log") on $(uname -m), $(sw_vers -productVersion)"
+      - name: Save verified app and UI previews
+        if: matrix.os == 'macos-26'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
+        with:
+          name: AnimatedPointer-macOS
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+          path: |
+            macos/build/animated-pointer-macos-1.0.0.zip
+            macos/build/macOS-SHA256.txt
+            macos/build/mac-*.png
