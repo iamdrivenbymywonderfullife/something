@@ -27,7 +27,7 @@ xcrun lipo "$exe" -verify_arch arm64 x86_64
 xcrun lipo -info "$exe"
 codesign --force --sign - --timestamp=none "$base"
 codesign --verify --deep --strict --verbose=2 "$base"
-zip="build/animated-pointer-macos-1.0.0.zip"
+zip="build/animated-pointer-macos-1.1.0.zip"
 ditto -c -k --norsrc --keepParent "$base" "$zip"
 mkdir -p build/unpacked
 ditto -x -k "$zip" build/unpacked
@@ -37,5 +37,5 @@ if [[ "${GITHUB_ACTIONS:-}" == "true" ]]; then
     xcrun swiftc -swift-version 5 -parse-as-library Tests/Launch.swift -o build/check-launch
     ./build/check-launch "build/unpacked/动态鼠标.app/Contents/MacOS/AnimatedPointer"
 fi
-(cd build && shasum -a 256 animated-pointer-macos-1.0.0.zip > macOS-SHA256.txt)
+(cd build && shasum -a 256 animated-pointer-macos-1.1.0.zip > macOS-SHA256.txt)
 echo "Universal app $(xcrun lipo -archs "$exe") signed ad hoc and verified. $(cat build/macOS-SHA256.txt)"

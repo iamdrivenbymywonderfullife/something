@@ -124,7 +124,7 @@ final class MovieStore {
 
     // Each source is a 48-point canvas whose marker is in its top-left quadrant.
     @MainActor func mark(_ style: String, _ index: Int) -> NSImage? {
-        guard ["orange", "candy"].contains(style), (0..<12).contains(index) else { return nil }
+        guard ["orange", "candy"].contains(style), library.books["lulu"]?.steps.indices.contains(index) == true else { return nil }
         let name = style + "/" + String(format: "%02d.png", index + 1)
         if let image = marks[name] { return image }
         guard let original = NSImage(contentsOf: library.root.appendingPathComponent("Tips/" + name)) else { return nil }

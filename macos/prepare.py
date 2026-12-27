@@ -5,7 +5,8 @@ import json, re, shutil, struct, sys, zlib
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 NAMES = ['正常选择', '文本选择', '链接选择', '张开手掌', '不可用', '快捷菜单',
-         '拖放拷贝', '精确选择', '竖排文字', '拖放链接', '调整大小', '抓取移动']
+         '拖放拷贝', '精确选择', '竖排文字', '拖放链接', '斜向↖↘', '抓取移动',
+         '上下调整', '左右调整', '斜向↗↙']
 
 
 def read_animation(path):
@@ -45,7 +46,7 @@ def prepare(dest):
         text = (ROOT / family / 'index.html').read_text('utf-8')
         raw = json.loads(text.split('<script id="data" type="application/json">')[1].split('</script>')[0])
         items, steps = [], []
-        if len(raw['steps']) != 12 or len(raw['items']) != count:
+        if len(raw['steps']) != len(NAMES) or len(raw['items']) != count:
             raise ValueError('Incomplete gallery')
         for item in raw['items']:
             ident = item['id']
@@ -63,7 +64,10 @@ def prepare(dest):
         ids = {a['id'] for a in items}
         if len(ids) != count:
             raise ValueError('Duplicate IDs')
+        resize = {10: 'SizeNWSE', 12: 'SizeNS', 13: 'SizeWE', 14: 'SizeNESW'}
         for i, s in enumerate(raw['steps']):
+            if s['n'] != f'{i + 1:02d}' or (i in resize and s['win'] != resize[i]):
+                raise ValueError('Unexpected slot order')
             if not set([s['pick']] + s['options']).issubset(ids):
                 raise ValueError('Invalid choice')
             steps.append(dict(id=i, name=NAMES[i], original=s['name'], pick=s['pick'],
@@ -81,7 +85,7 @@ def prepare(dest):
     (dest / 'catalog.json').write_text(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')), 'utf-8')
     shutil.copyfile(HERE / 'Pointer.icns', dest / 'Pointer.icns')
     shutil.copyfile(HERE / 'Header.png', dest / 'Header.png')
-    print('Verified 201 APNG clips /', total, 'frames / 24 pointer images')
+    print('Verified 201 APNG clips /', total, 'frames / 30 pointer images')
 
 
 if __name__ == '__main__':

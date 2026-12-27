@@ -98,11 +98,11 @@ struct ImportView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 13) {
             Text("导入选图方案").font(.system(size: 20, weight: .bold))
-            Text("粘贴网页、Windows 或 Mac 版复制的方案链接，也可以粘贴完整的 12 项清单。")
+            Text("粘贴网页、Windows 或 Mac 版复制的方案链接，也可以粘贴 15 项清单。兼容旧版 12 项。")
             TextEditor(text: $text).focused($focused).font(.system(size: 13))
                 .padding(9).frame(height: 176).background(Color.white)
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(Palette.line))
-            Text(warning.isEmpty ? "只在本机解析，按编号对应到 Mac 的 12 个状态。导入后可以撤销。" : warning)
+            Text(warning.isEmpty ? "只在本机解析，按编号对应到 Mac 的 15 个状态。导入后可以撤销。" : warning)
                 .font(.system(size: 12)).foregroundColor(warning.isEmpty ? Palette.muted : Color.red)
             HStack {
                 Button("从剪贴板粘贴") { text = NSPasteboard.general.string(forType: .string) ?? ""; warning = "" }

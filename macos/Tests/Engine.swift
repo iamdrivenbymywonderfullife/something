@@ -35,7 +35,7 @@ struct EngineTests {
                 let plain = try lib.parse(text)
                 try expect(plain == p, "Plain text import")
                 try expect(lib.books[role]!.accepts(p), "Skip")
-                for i in 0..<12 {
+                for i in p.picks.indices {
                     if i != 4 && role == "lulu" {
                         let icon = reader.preview(p, slot: i)
                         let hot = lib.books[role]!.steps[i].hot
@@ -52,6 +52,59 @@ struct EngineTests {
         test.lulu.style = "candy"
         let reload = lib.restore(from: try JSONEncoder().encode(test))
         try expect(reload.bear == test.bear && reload.lulu == test.lulu, "Preference round trip")
+        var legacy = test
+        legacy.bear.picks = Array(test.bear.picks.prefix(12))
+        legacy.lulu.picks = Array(test.lulu.picks.prefix(12))
+        let upgraded = lib.restore(from: try JSONEncoder().encode(legacy))
+        try expect(upgraded.bear == test.bear && upgraded.lulu == test.lulu, "Upgrade v1 settings")
+        for role in ["bear", "lulu"] {
+            let p = test[role]
+            let shared = try lib.parse(legacy[role].link)
+            let rows = lib.report(p).split(separator: "\n")
+            let plain = try lib.parse((Array(rows.prefix(13)) + [rows[16]]).joined(separator: "\n"))
+            try expect(p == shared && p == plain, "Upgrade v1 links and text")
+            for count in [11,13,14] {
+                let partial = rows.prefix(count + 1).joined(separator: "\n")
+                try expect((try? lib.parse(partial)) == nil, "Malformed partial plan")
+            }
+            for slot in Resize.slots {
+                guard let movie = store.read(p.picks[slot]) else { throw StudioError.invalid("Missing resize movie") }
+                try expect(movie.frames.count > 1 && movie.duration > 0, "Not animated")
+            }
+        }
+        let rect = CGRect(x: -600,y: 80,width: 400,height: 200)
+        let points: [(CGFloat,CGFloat,Int?)] = [(-600,80,10),(-200,280,10),(-200,80,14),(-600,280,14),
+            (-400,78,12),(-400,280,12),(-601,175,13),(-198,175,13),(-590,280,14),(-400,190,nil),(-690,80,nil)]
+        for (x,y,slot) in points {
+            try expect(Resize.edge(at: CGPoint(x: x,y: y), in: rect) == slot, "Incorrect border at \(x),\(y)")
+        }
+        let center = CGPoint(x: 0.5,y: 0.5)
+        for slot in [10,12,13,14] {
+            var glyph = [UInt8](repeating: 0, count: 800)
+            for y in 0..<20 {
+                for x in 0..<20 {
+                    let (u,v) = slot == 12 ? (x,y) : (y,x)
+                    var ink = abs(u-10) <= 2 || (abs(v-10) >= 4 && abs(v-10) < 9)
+                    if slot == 10 { ink = abs(x-y) < 5 }
+                    if slot == 14 { ink = abs(19-x-y) < 5 }
+                    if ink { glyph[(y*20+x)*2] = 255 }
+                }
+            }
+            let ratio: CGFloat = slot == 12 ? 0.47 : (slot == 13 ? 2.15 : 1)
+            try expect(Resize.silhouette(glyph, hot: center, aspect: ratio) == slot, "Custom arrow \(slot)")
+            try expect(Resize.silhouette(glyph, hot: .zero, aspect: ratio) == nil, "Arrow tip misclassified")
+            var drag = ResizeDrag()
+            try expect(drag.resolve(slot, down: false, time: 1) == slot, "Hover")
+            try expect(drag.resolve(nil, down: true, time: 1.08) == slot, "Press")
+            try expect(drag.resolve(0, down: true, time: 2) == slot, "Drag lost direction")
+            try expect(drag.resolve(0, down: false, time: 2.1) == 0, "Release")
+        }
+        let variants = PointerReader.resizeVariants
+        for (n,entry) in variants.enumerated() {
+            let actual = reader.recognize(entry.1)
+            try expect(actual == entry.0, "Resize template \(n) expected \(entry.0) got \(String(describing: actual))")
+        }
+
         let screens = [CGRect(x: 0, y: 0, width: 1440, height: 900), CGRect(x: -1920, y: -180, width: 1920, height: 1080), CGRect(x: 90, y: 900, width: 1024, height: 768)]
         var boundaries = 0
         for rect in screens {
@@ -85,9 +138,15 @@ struct EngineTests {
             if reader.recognize(standard) == i { correct += 1 }
             else { print("Distinct AppKit template unavailable at slot \(i+1)") }
         }
-        try expect(correct >= 10, "Only \(correct) distinct cursor templates")
+        try expect(correct >= 13, "Only \(correct) distinct cursor templates")
         let follower = Follower(store: store, reader: reader)
         try expect(!follower.active && !follower.panel.isVisible && follower.panel.ignoresMouseEvents && !follower.panel.canBecomeKey, "Launch state or window hit testing")
+        for slot in Resize.slots {
+            follower.start(test.lulu, fixedSlot: slot, duration: nil)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.20))
+            try expect(follower.current == slot && follower.art.hasImage && follower.panel.isVisible, "Resize visibility")
+        }
+        follower.stop()
         // Only use this disposable test session. No modification of system cursor settings.
         var didExpire = false
         follower.expired = { didExpire = true }
@@ -101,6 +160,6 @@ struct EngineTests {
         try expect(follower.active && follower.current == 2 && follower.panel.isVisible && follower.art.hasImage, "Incorrect timer or panel visibility")
         follower.stop()
         try expect(!follower.active && !follower.panel.isVisible, "Manual restore")
-        print("Passed \(tests) shared plans, \(boundaries) screen placements, \(correct)/12 AppKit cursors, animation, timed trial and stop")
+        print("Passed \(tests) shared plans, \(boundaries) screen placements, \(correct)/15 AppKit cursors, \(variants.count) resize cursors, edge/corner drag, v1 migration, animation, timed trial and stop")
     }
 }

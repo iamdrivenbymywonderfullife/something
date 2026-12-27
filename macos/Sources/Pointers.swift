@@ -49,6 +49,8 @@ struct CursorShape {
         aspect = (CGFloat(w)*image.size.width)/(CGFloat(h)*image.size.height)
     }
 
+    var resizeGuess: Int? { Resize.silhouette(samples, hot: hot, aspect: aspect) }
+
     func distance(to other: Self) -> Double {
         var pixels = 0
         for i in samples.indices { pixels += abs(Int(samples[i])-Int(other.samples[i])) }
@@ -58,22 +60,173 @@ struct CursorShape {
     }
 }
 
-@MainActor final class PointerReader {
-    static var standards: [NSCursor] {
-        [.arrow, .iBeam, .pointingHand, .openHand, .operationNotAllowed, .contextualMenu,
-         .dragCopy, .crosshair, .iBeamCursorForVerticalLayout, .dragLink, .resizeLeftRight, .closedHand]
+// Keep the original diagonal in slot 11 and move in slot 12. Indices are zero-based.
+enum Resize {
+    static let downRight = 10, vertical = 12, horizontal = 13, upRight = 14
+    static let slots = [downRight, vertical, horizontal, upRight]
+
+    // Quartz uses a top-left origin with y increasing downwards.
+    static func edge(at point: CGPoint, in frame: CGRect, margin: CGFloat = 7) -> Int? {
+        guard frame.width > 50, frame.height > 38,
+              frame.insetBy(dx: -margin, dy: -margin).contains(point) else { return nil }
+        let dx = min(abs(point.x-frame.minX), abs(point.x-frame.maxX))
+        let dy = min(abs(point.y-frame.minY), abs(point.y-frame.maxY))
+        guard min(dx,dy) <= margin else { return nil }
+        if max(dx,dy) <= 15 {
+            return (point.x < frame.midX) == (point.y < frame.midY) ? downRight : upRight
+        }
+        return dx < dy ? horizontal : vertical
     }
+
+    // Fallback for custom resize arrows: check the hot spot, orientation and two flared tips.
+    static func silhouette(_ samples: [UInt8], hot: CGPoint, aspect: CGFloat) -> Int? {
+        guard abs(hot.x-0.5) < 0.23, abs(hot.y-0.5) < 0.23 else { return nil }
+        var xx = 0, yy = 0, xy = 0, middle = 0, start = 0, end = 0, centerLine = 0
+        for row in 0..<20 {
+            for col in 0..<20 where samples[(row*20+col)*2] >= 142 {
+                let x = 2*col-19, y = 2*row-19
+                xx += x*x; yy += y*y; xy += x*y
+                let (across,along) = aspect < 1 ? (x,y) : (y,x)
+                if abs(along) < 6 { middle += 1 }
+                if (-17 ... -7).contains(along) { start += 1 }
+                if (7...17).contains(along) { end += 1 }
+                if abs(across) <= 5 { centerLine += 1 }
+            }
+        }
+        if (0.68...1.47).contains(aspect), xx > 1000, yy > 1000,
+           abs(Double(xy)) > 0.58 * sqrt(Double(xx) * Double(yy)) {
+            return xy > 0 ? downRight : upRight
+        }
+        if (aspect < 0.66 || aspect > 1.52), max(aspect,1/aspect) < 3.8,
+           centerLine >= 40, middle > 8, min(start,end) > middle + 10 {
+            return aspect < 1 ? vertical : horizontal
+        }
+        return nil
+    }
+}
+
+// If the window manager supplies no cursor, use only the foreground application's visible
+// rectangles. No screen pixels, window titles, or event taps. Discard the cache on app change.
+@MainActor private final class WindowBorders {
+    private var cached: [CGRect] = []
+    private var owner: pid_t = 0
+    private var nextRefresh = 0.0
+    func reset() { owner = 0; cached = []; nextRefresh = 0 }
+    func slot(at mouse: CGPoint, time: Double, margin: CGFloat) -> Int? {
+        guard let first = NSScreen.screens.first,
+              let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return nil }
+        if owner != pid || time >= nextRefresh {
+            owner = pid
+            nextRefresh = time + 0.20
+            cached.removeAll(keepingCapacity: true)
+            let options: CGWindowListOption = [.optionOnScreenOnly, .excludeDesktopElements]
+            if let rows = CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] {
+                for row in rows {
+                    guard (row[kCGWindowLayer as String] as? NSNumber)?.intValue == 0,
+                          (row[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value == pid,
+                          let bounds = row[kCGWindowBounds as String] as? NSDictionary,
+                          let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary),
+                          rect.width > 50, rect.height > 38 else { continue }
+                    cached.append(rect)
+                }
+            }
+        }
+        let point = CGPoint(x: mouse.x, y: first.frame.maxY-mouse.y)
+        for rect in cached {
+            if let slot = Resize.edge(at: point, in: rect, margin: margin) { return slot }
+            if rect.contains(point) { break }
+        }
+        return nil
+    }
+}
+
+struct ResizeDrag {
+    private var held: Int?
+    private var last: Int?
+    private var seen = 0.0
+    private var pressed = false
+    mutating func resolve(_ candidate: Int?, down: Bool, time: Double) -> Int? {
+        defer { pressed = down }
+        if !down { held = nil }
+        if let held = held { return held }
+        if let slot = candidate, Resize.slots.contains(slot) {
+            last = slot; seen = time
+            if down { held = slot }
+            return slot
+        }
+        // Some window servers switch to an arrow, or nil, between mouse-down and resizing.
+        if (candidate == nil || candidate == 0), down, !pressed, time-seen < 0.16, let last = last {
+            held = last
+            return last
+        }
+        if candidate == nil, time-seen < 0.16 { return last }
+        last = nil
+        return candidate
+    }
+}
+
+@MainActor final class PointerReader {
+    private static func diagonal(_ downRight: Bool) -> NSCursor {
+        if #available(macOS 15.0, *) {
+            return NSCursor.frameResize(position: downRight ? .bottomRight : .topRight, directions: .all)
+        }
+        // Pre-15 AppKit has no public diagonal cursor. This fallback stays inside the trial view.
+        let image = NSImage(size: NSSize(width: 24, height: 24), flipped: false) { _ in
+            let arrow = NSBezierPath()
+            let points = [(3,3),(11,3),(8,6),(18,16),(21,13),(21,21),(13,21),(16,18),(6,8),(3,11)]
+            for (index,point) in points.enumerated() {
+                let p = NSPoint(x: CGFloat(point.0), y: CGFloat(downRight ? 24-point.1 : point.1))
+                if index == 0 { arrow.move(to: p) } else { arrow.line(to: p) }
+            }
+            arrow.close(); arrow.lineJoinStyle = .round; arrow.lineWidth = 2.5
+            NSColor.white.setStroke(); arrow.stroke(); NSColor.black.setFill(); arrow.fill()
+            return true
+        }
+        return NSCursor(image: image, hotSpot: CGPoint(x: 12, y: 12))
+    }
+    static let standards: [NSCursor] = [
+        .arrow, .iBeam, .pointingHand, .openHand, .operationNotAllowed, .contextualMenu,
+        .dragCopy, .crosshair, .iBeamCursorForVerticalLayout, .dragLink, diagonal(true), .closedHand,
+        .resizeUpDown, .resizeLeftRight, diagonal(false)
+    ]
+    static var resizeVariants: [(Int, NSCursor)] {
+        var variants: [(Int, NSCursor)] = [
+            (Resize.vertical, .resizeUpDown), (Resize.vertical, .resizeUp), (Resize.vertical, .resizeDown),
+            (Resize.horizontal, .resizeLeftRight), (Resize.horizontal, .resizeLeft), (Resize.horizontal, .resizeRight)
+        ]
+        if #available(macOS 15.0, *) {
+            variants.append((Resize.vertical, .rowResize))
+            variants.append((Resize.horizontal, .columnResize))
+            let positions: [(Int, NSCursor.FrameResizePosition)] = [
+                (Resize.vertical, .top), (Resize.vertical, .bottom), (Resize.horizontal, .left), (Resize.horizontal, .right),
+                (Resize.downRight, .topLeft), (Resize.downRight, .bottomRight),
+                (Resize.upRight, .topRight), (Resize.upRight, .bottomLeft)
+            ]
+            let directions: [NSCursor.FrameResizeDirection.Set] = [.all, .inward, .outward]
+            for (slot,position) in positions {
+                for direction in directions {
+                    variants.append((slot, .frameResize(position: position, directions: direction)))
+                }
+            }
+        }
+        return variants
+    }
+    private var borders = WindowBorders()
+    private var drag = ResizeDrag()
+    func reset() { borders.reset(); drag = ResizeDrag() }
+
     private var known: [(Int, CursorShape)] = []
     private var markerCursors: [String:NSCursor] = [:]
     private let store: MovieStore
     init(_ store: MovieStore) {
         self.store = store
         for (i,cursor) in Self.standards.enumerated() { register(cursor, for: i) }
-        let extra: [NSCursor] = [.resizeUpDown, .resizeRight, .resizeLeft, .resizeUp, .resizeDown]
-        for cursor in extra { register(cursor, for: 10) }
+        for (slot,cursor) in Self.resizeVariants { register(cursor, for: slot) }
     }
     private func register(_ cursor: NSCursor, for slot: Int) {
-        if let shape = CursorShape(cursor) { known.append((slot,shape)) }
+        if let shape = CursorShape(cursor), !known.contains(where: { $0.0 == slot && $0.1.distance(to: shape) == 0 }) {
+            known.append((slot,shape))
+        }
     }
     func preview(_ plan: Plan, slot: Int) -> NSCursor {
         guard plan.style != "bear", plan.picks[slot] != "-" else { return Self.standards[slot] }
@@ -92,11 +245,20 @@ struct CursorShape {
         var best: Int?, limit = 0.147
         for (id,template) in known {
             let distance = shape.distance(to: template)
+            if distance == 0 { return id }
             if distance < limit { best = id; limit = distance }
         }
-        return best
+        if limit < 0.09 { return best }
+        return shape.resizeGuess ?? best
     }
-    func activeSlot() -> Int? { recognize(NSCursor.currentSystem) }
+    func activeSlot(mouse: CGPoint, time: Double) -> Int? {
+        let down = NSEvent.pressedMouseButtons & 1 != 0
+        var slot = recognize(NSCursor.currentSystem)
+        if slot == nil || (slot == 0 && down) {
+            slot = borders.slot(at: mouse, time: time, margin: slot == nil ? 8 : 3) ?? slot
+        }
+        return drag.resolve(slot, down: down, time: time)
+    }
 }
 
 // Place the entire sticker on the display containing the hot spot, including displays with negative origins.
@@ -200,7 +362,7 @@ final class PointerPanel: NSPanel {
             center.addObserver(self, selector: #selector(resume), name: name, object: nil)
         }
     }
-    @objc private func suspend() { sleeping = true; hide(); ticker?.invalidate(); ticker = nil }
+    @objc private func suspend() { sleeping = true; reader.reset(); hide(); ticker?.invalidate(); ticker = nil }
     @objc private func resume() {
         sleeping = false
         guard active else { return }
@@ -242,6 +404,7 @@ final class PointerPanel: NSPanel {
         hide()
         plan = nil; pinned = nil; until = nil; current = nil; point = nil
         lastFrame = .zero
+        reader.reset()
         art.clear()
     }
     @objc private func tick() {
@@ -254,9 +417,9 @@ final class PointerPanel: NSPanel {
         let moving = now - lastActive < 0.45
         schedule(moving ? 1/60 : 1/24)
         if now >= nextSample {
-            let found = pinned ?? reader.activeSlot()
+            let found = pinned ?? reader.activeSlot(mouse: mouse, time: now)
             if found != current { current = found; statusChanged?(current) }
-            nextSample = now + (moving ? 0.065 : 0.20)
+            nextSample = now + (moving ? 0.045 : 0.14)
         }
         guard let slot = current, plan.picks[slot] != "-",
               let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) else { hide(); return }

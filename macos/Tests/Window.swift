@@ -52,12 +52,16 @@ import SwiftUI
         let animated = zip(previous,avatars).filter { $0.0 != $0.1.debugIndex }.count
         print("Visible \(window.isVisible) key \(window.isKeyWindow) occlusion \(window.occlusionState.rawValue) photos \(avatars.map(\.debugKey)) frames \(previous) changed \(animated)")
         try expect(animated >= 4, "Only \(animated) animated cards advanced")
-        try expect(avatars.filter(\.hasImage).count >= 12, "Missing cards (\(avatars.filter(\.hasImage).count) / \(avatars.count))")
+        try expect(avatars.filter(\.hasImage).count >= 15, "Missing cards (\(avatars.filter(\.hasImage).count) / \(avatars.count))")
         try expect(stages.count == 1 && stages[0].bounds.width > 245 && stages[0].bounds.height > 145, "Stage area")
+        for id in ["B069", "B068", "B052"] {
+            try expect(avatars.contains { $0.debugKey == id + ".movie" && $0.hasImage }, "Missing new bear card: " + id)
+        }
+        studio.slot = 13; await wait()
         try snapshot(view, name: "mac-bear")
         studio.slot = 3
         studio.choose("-"); await wait(0.1)
-        try expect(studio.selected == nil && studio.plan.count == 11, "Keep original pointer")
+        try expect(studio.selected == nil && studio.plan.count == 14, "Keep original pointer")
         studio.switchTo("lulu")
         studio.style("candy")
         studio.setSize(112)
@@ -68,16 +72,22 @@ import SwiftUI
         studio.switchTo("bear")
         try expect(studio.plan.picks[3] == "-" && studio.plan.size == 95, "Profile separation")
         studio.undo()
-        try expect(studio.plan.count == 12, "Undo bear")
+        try expect(studio.plan.count == 15, "Undo bear")
         studio.switchTo("lulu")
         try expect(studio.plan.size == 112, "Independent sizes")
         studio.setSize(95)
+        studio.slot = 14
         await wait(1)
+        try expect(studio.selected?.id == "L004", "New diagonal")
         try snapshot(view, name: "mac-candy")
         studio.style("orange")
+        studio.slot = 12
+        try expect(studio.selected?.id == "L077", "Vertical")
         studio.background = 1
         await wait(0.8)
         try snapshot(view, name: "mac-lulu")
+        studio.slot = 13
+        try expect(studio.selected?.id == "L036", "Horizontal")
         window.setContentSize(NSSize(width: 938,height: 650)); await wait()
         try snapshot(view,name: "mac-small")
         print("Checking gallery")

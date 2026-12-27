@@ -40,12 +40,12 @@ struct CheckArt {
             }
         }
         for variant in ["orange", "candy"] {
-            for n in 1...12 {
+            for n in 1...15 {
                 let path = root.appendingPathComponent(String(format: "Tips/%@/%02d.png", variant, n))
                 guard let mark = NSImage(contentsOf: path), mark.isValid else { throw AssetError(detail: "Missing marker") }
             }
         }
         guard count == 201, frames == 4054 else { throw AssetError(detail: "Incomplete catalog") }
-        print("Apple ImageIO decoded \(count) APNGs, \(frames) frames (max \(biggest)), 24 pointer images")
+        print("Apple ImageIO decoded \(count) APNGs, \(frames) frames (max \(biggest)), 30 pointer images")
     }
 }

@@ -13,6 +13,8 @@ on:
       - 'macos/Header.png'
       - '.github/workflows/macos.yml'
       - 'large/**'
+      - 'bear/index.html'
+      - 'lulu/index.html'
   workflow_dispatch:
 permissions:
   contents: read
@@ -80,6 +82,6 @@ jobs:
           retention-days: 7
           compression-level: 0
           path: |
-            macos/build/animated-pointer-macos-1.0.0.zip
+            macos/build/animated-pointer-macos-1.1.0.zip
             macos/build/macOS-SHA256.txt
             macos/build/mac-*.png

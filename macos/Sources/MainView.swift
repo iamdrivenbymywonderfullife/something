@@ -132,7 +132,7 @@ struct StateTile: View {
                 Image(nsImage: studio.reader.preview(studio.plan, slot: step.id).image)
                     .resizable().scaledToFit().frame(width: id == "-" ? 34 : 21, height: id == "-" ? 34 : 22)
             }
-            .frame(maxWidth: 96, maxHeight: 97)
+            .frame(maxWidth: 94, maxHeight: 96)
             .allowsHitTesting(false)
             VStack(alignment: .leading,spacing: 8) {
                 Text(step.name).font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.84)
@@ -140,7 +140,7 @@ struct StateTile: View {
             }.frame(minWidth: 52, alignment: .leading)
             Spacer(minLength: 0)
         }
-        .padding(9).frame(maxWidth: .infinity,maxHeight: .infinity)
+        .padding(.horizontal,8).padding(.vertical,5).frame(maxWidth: .infinity,maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: 14).fill(selected ? tone.opacity(0.09) : Color.white))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(selected ? tone : hover ? tone.opacity(0.65) : Palette.line, lineWidth: selected ? 1.5 : 1))
         .contentShape(RoundedRectangle(cornerRadius: 14))
@@ -158,15 +158,15 @@ struct StateTile: View {
 struct StateGrid: View {
     @ObservedObject var studio: Studio
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 7) {
             HStack(spacing: 10) {
                 Text("鼠标状态").font(.system(size: 17,weight: .bold))
-                Text("已选 \(studio.plan.count) / 12 项").foregroundColor(Palette.muted).font(.system(size: 12))
+                Text("已选 \(studio.plan.count) / \(studio.book.steps.count) 项").foregroundColor(Palette.muted).font(.system(size: 12))
                 Spacer()
                 Button("撤销") { studio.undo() }.disabled(!studio.canUndo).keyboardShortcut("z",modifiers: .command)
                 Button("恢复初选") { studio.reset() }.disabled(studio.plan == studio.book.initial)
             }.buttonStyle(Pill(compact: true))
-            ForEach(0..<4,id: \.self) { row in
+            ForEach(0..<(studio.book.steps.count / 3),id: \.self) { row in
                 HStack(spacing: 10) {
                     ForEach(0..<3,id: \.self) { column in
                         StateTile(studio: studio, step: studio.book.steps[row*3+column])
