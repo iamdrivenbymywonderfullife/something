@@ -56,13 +56,18 @@ final class Movie {
     private(set) var index = -1
     private var generation = 0
     init(layer: CALayer) { self.layer = layer }
-    func play(_ movie: Movie?) {
+    func play(_ movie: Movie?, paused: Bool = false) {
         timer?.invalidate(); timer = nil
         self.movie = movie
         generation += 1
         start = CACurrentMediaTime()
         index = -1
-        step()
+        if paused, let first = movie?.frames.first {
+            index = 0
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            layer.contents = first
+            CATransaction.commit()
+        } else { step() }
     }
     private func step() {
         let now = CACurrentMediaTime()
@@ -175,15 +180,19 @@ final class AnimatedView: NSView {
     }
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        NotificationCenter.default.removeObserver(self, name: NSWindow.didChangeOcclusionStateNotification, object: nil)
-        if let win = window {
-            NotificationCenter.default.addObserver(self, selector: #selector(updatePlayback), name: NSWindow.didChangeOcclusionStateNotification, object: win)
+        let names: [Notification.Name] = [NSWindow.didChangeOcclusionStateNotification, NSWindow.didBecomeKeyNotification,
+                                           NSWindow.didMiniaturizeNotification, NSWindow.didDeminiaturizeNotification]
+        for name in names {
+            NotificationCenter.default.removeObserver(self, name: name, object: nil)
+            if let win = window {
+                NotificationCenter.default.addObserver(self, selector: #selector(updatePlayback), name: name, object: win)
+            }
         }
         updatePlayback()
     }
     @objc func updatePlayback() {
-        let visible = window.map { $0 is PointerPanel ? $0.isVisible : $0.occlusionState.contains(.visible) } ?? false
-        player.play(visible ? movie : nil)
+        let visible = window.map { $0.isVisible && !$0.isMiniaturized } ?? false
+        player.play(movie, paused: !visible)
     }
     func clear() {
         generation += 1
@@ -192,6 +201,10 @@ final class AnimatedView: NSView {
         player.play(nil)
     }
     var hasImage: Bool { content.contents != nil }
+    #if STUDIO_TEST
+    var debugIndex: Int { player.index }
+    var debugKey: String { request }
+    #endif
 }
 
 struct ClipView: NSViewRepresentable {

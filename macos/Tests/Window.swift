@@ -34,6 +34,13 @@ import SwiftUI
         wait(1.4)
         let avatars = children(view).compactMap { $0 as? AnimatedView }
         let stages = children(view).compactMap { $0 as? StageView }
+        var retries = 0
+        while avatars.filter(\.hasImage).count < 15 && retries < 10 { wait(0.2); retries += 1 }
+        let previous = avatars.map(\.debugIndex)
+        wait(0.24)
+        let animated = zip(previous,avatars).filter { $0.0 != $0.1.debugIndex }.count
+        print("Visible \(window.isVisible) key \(window.isKeyWindow) occlusion \(window.occlusionState.rawValue) photos \(avatars.map(\.debugKey)) frames \(previous) changed \(animated)")
+        try expect(animated >= 4, "Only \(animated) animated cards advanced")
         try expect(avatars.filter(\.hasImage).count >= 12, "Missing cards (\(avatars.filter(\.hasImage).count) / \(avatars.count))")
         try expect(stages.count == 1 && stages[0].bounds.width > 245 && stages[0].bounds.height > 145, "Stage area")
         try snapshot(view, name: "mac-bear")

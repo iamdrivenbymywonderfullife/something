@@ -57,7 +57,7 @@ import SwiftUI
         app.addItem(withTitle: "隐藏动态鼠标", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(.separator())
         app.addItem(withTitle: "退出动态鼠标", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        edit.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
+        edit.addItem(withTitle: "撤销", action: #selector(undo(_:)), keyEquivalent: "z")
         edit.addItem(.separator())
         edit.addItem(withTitle: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
         edit.addItem(withTitle: "拷贝", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
@@ -79,7 +79,7 @@ import SwiftUI
         menu.addItem(withTitle: title, action: nil, keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "打开动态鼠标", action: #selector(bringForward), keyEquivalent: "").target = self
-        menu.addItem(withTitle: "停止桌面跟随", action: #selector(stop), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "停止桌面跟随", action: #selector(stopFromMenu), keyEquivalent: "").target = self
         menu.addItem(withTitle: "退出动态鼠标", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.menu = menu
         statusItem = item
@@ -90,6 +90,7 @@ import SwiftUI
         window?.makeKeyAndOrderFront(nil)
     }
     @objc func showHelp() { studio?.help() }
+    @objc func stopFromMenu() { studio?.stop() }
     @objc func stop() {
         if studio?.gallery == true { studio?.gallery = false; return }
         if studio?.importing == true { studio?.importing = false; return }
