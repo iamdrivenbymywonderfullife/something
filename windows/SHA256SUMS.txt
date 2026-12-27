@@ -1,0 +1,2 @@
+971f92cbb533a81a876b0fb2efcf13dcf87d174ae4df2273693d877f043a3b49  animated-pointer-1.0.0.zip
+58fb0e49f033ac3e0fbe069886cdb8f01a7872bdebeed81ac97c3cb760ac8f14  动态鼠标.exe
