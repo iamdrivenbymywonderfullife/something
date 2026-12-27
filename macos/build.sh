@@ -5,7 +5,9 @@ mkdir -p build
 python3 prepare.py build/Resources
 flags=(-swift-version 5 -parse-as-library)
 if [[ "${1:-}" = "--test" ]]; then
+    echo "Swift compile $(uname -m)"
     xcrun swiftc "${flags[@]}" -D STUDIO_TEST -target "$(uname -m)-apple-macos12.0" Sources/*.swift Tests/Window.swift -o build/check-window
+    echo "Swift compilation complete"
     ./build/check-window
     exit 0
 fi

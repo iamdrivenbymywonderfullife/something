@@ -16,7 +16,7 @@ jobs:
       matrix:
         os: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
@@ -57,7 +57,6 @@ jobs:
           fi
           echo "::notice::$(tail -1 "$RUNNER_TEMP/window.log") on $(uname -m), $(sw_vers -productVersion)"
       - name: Build and validate universal app
-        if: matrix.os == 'macos-26'
         shell: bash
         run: |
           set -o pipefail
@@ -67,10 +66,9 @@ jobs:
           fi
           echo "::notice::$(tail -1 "$RUNNER_TEMP/app.log") on $(uname -m), $(sw_vers -productVersion)"
       - name: Save verified app and UI previews
-        if: matrix.os == 'macos-26'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7
         with:
-          name: AnimatedPointer-macOS
+          name: AnimatedPointer-${{ matrix.os }}
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
