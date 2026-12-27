@@ -1,0 +1,36 @@
+name: macOS desktop checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'macos/**'
+      - '.github/workflows/macos.yml'
+      - 'large/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  appkit:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            macos
+            large
+            bear/index.html
+            lulu/index.html
+            bear/sources.csv
+            lulu/sources.csv
+          sparse-checkout-cone-mode: false
+      - name: Decode every frame using macOS ImageIO
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! bash macos/test-media.sh 2>&1 | tee "$RUNNER_TEMP/media.log"; then
+            tail -30 "$RUNNER_TEMP/media.log" | while IFS= read -r message; do echo "::error::$message"; done
+            exit 1
+          fi
+          echo "::notice::$(tail -1 "$RUNNER_TEMP/media.log") on $(uname -m), $(sw_vers -productVersion)"
