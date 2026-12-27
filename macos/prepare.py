@@ -80,6 +80,7 @@ def prepare(dest):
         raise ValueError('Unexpected frame count')
     (dest / 'catalog.json').write_text(json.dumps(catalog, ensure_ascii=False, separators=(',', ':')), 'utf-8')
     shutil.copyfile(HERE / 'Pointer.icns', dest / 'Pointer.icns')
+    shutil.copyfile(HERE / 'Header.png', dest / 'Header.png')
     print('Verified 201 APNG clips /', total, 'frames / 24 pointer images')
 
 

@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 @MainActor final class Studio: ObservableObject {
     let library: Library
+    let appIcon: NSImage
     let movies: MovieStore
     let reader: PointerReader
     let follower: Follower
@@ -48,6 +49,8 @@ import UniformTypeIdentifiers
     }
     init(_ library: Library, settings: UserDefaults? = .standard) {
         self.library = library
+        // Loading a bundle asset avoids blocking the window on the system icon lookup service.
+        appIcon = NSImage(contentsOf: library.root.appendingPathComponent("Header.png")) ?? NSImage(size: NSSize(width: 39,height: 39))
         self.settings = settings
         let store = MovieStore(library)
         movies = store

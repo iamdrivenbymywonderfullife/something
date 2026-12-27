@@ -54,7 +54,7 @@ struct HeaderBar: View {
     @ObservedObject var studio: Studio
     var body: some View {
         HStack(spacing: 11) {
-            Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 39,height: 39)
+            Image(nsImage: studio.appIcon).resizable().frame(width: 39,height: 39)
             Text("动态鼠标").font(.system(size: 21,weight: .bold))
             SmallLabel(text: studio.status, tint: studio.active ? Palette.green : Palette.muted)
             Spacer()

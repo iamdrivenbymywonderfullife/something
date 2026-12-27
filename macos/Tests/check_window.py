@@ -15,8 +15,8 @@ with subprocess.Popen([str(exe)]) as process:
                 main = block.split('Thread_')
                 rows = main[1].splitlines() if len(main) > 1 else block.splitlines()
                 print('Main thread of check-window after 20 seconds', flush=True)
-                for line in rows[:100]:
-                    print(line.strip()[:210], flush=True)
+                for line in rows[-55:]:
+                    print(" ".join(line.split())[:200], flush=True)
             except (OSError, subprocess.SubprocessError) as error:
                 print(type(error).__name__)
         try:
