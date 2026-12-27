@@ -8,19 +8,19 @@
 
 | 套装 | 指针造型 | 透明动图 | 初选下载 | 便携预览 |
 | --- | --- | ---: | --- | --- |
-| [自嘲熊](https://iamdrivenbymywonderfullife.github.io/something/bear/) | Windows 原指针 | [88 份](https://iamdrivenbymywonderfullife.github.io/something/bear/#all) | [12 项 ZIP，5.2 MiB](https://iamdrivenbymywonderfullife.github.io/something/packs/bear.zip) | [单文件 HTML](https://iamdrivenbymywonderfullife.github.io/something/bear/preview.html) |
-| [水豚噜噜](https://iamdrivenbymywonderfullife.github.io/something/lulu/) | [小橘叶](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=orange) / [棒棒糖](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=candy) | [113 份](https://iamdrivenbymywonderfullife.github.io/something/lulu/#all) | [12 项 ZIP，48.8 MiB](https://iamdrivenbymywonderfullife.github.io/something/packs/lulu.zip) | [单文件 HTML](https://iamdrivenbymywonderfullife.github.io/something/lulu/preview.html) |
+| [自嘲熊](https://iamdrivenbymywonderfullife.github.io/something/bear/) | Windows 原指针 | [88 份](https://iamdrivenbymywonderfullife.github.io/something/bear/#all) | [12 项 ZIP，6.1 MiB](https://iamdrivenbymywonderfullife.github.io/something/packs/bear.zip) | [单文件 HTML](https://iamdrivenbymywonderfullife.github.io/something/bear/preview.html) |
+| [水豚噜噜](https://iamdrivenbymywonderfullife.github.io/something/lulu/) | [小橘叶](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=orange) / [棒棒糖](https://iamdrivenbymywonderfullife.github.io/something/lulu/?style=candy) | [113 份](https://iamdrivenbymywonderfullife.github.io/something/lulu/#all) | [12 项 ZIP，52.1 MiB](https://iamdrivenbymywonderfullife.github.io/something/packs/lulu.zip) | [单文件 HTML](https://iamdrivenbymywonderfullife.github.io/something/lulu/preview.html) |
 
 ## 看效果、换图与分享
 
-- 在「指针试用」里点动图。用鼠标对准红点，或在触摸屏上按住滑动。可选 32、48 或 64 像素。
+- 在「指针试用」里点动图。用鼠标对准红点，或在触摸屏上按住滑动。默认以 96 个页面像素试用，可切换 32、48、64、80、96 或 128 像素。放大时，指针尖端保持原位。
 - 「参考对照」按原截图顺序排好 12 格。「动图库」可以按编号、动作或用途查找。B 编号属于自嘲熊，L 编号属于水豚噜噜系列。
 - 点击「分享导出」可以复制当前组合的链接，或把 12 个状态的选择导出为文字。链接只包含编号、款式和试用尺寸。打开分享链接不会覆盖本机原有的选择。
 - 「下载初选」内含该角色的 12 份透明 APNG、GIF、独立指针标志、来源、审核表和离线 HTML。完整图库保留在网页中，两个角色的选择分别保存在当前浏览器。
 
 ## 造型来源
 
-自嘲熊使用 Windows 默认指针的静态快照，按比例缩小后放在动图旁。深色底上的竖线和准星补了浅色边，蓝色圆环为静态示意。
+自嘲熊使用 Windows 默认指针的静态快照，放在动图左上方。深色底上的竖线和准星补了浅色边，蓝色圆环为静态示意。
 
 噜噜的 L022、L092、L123 都有头顶的小橘子，L042 里的橘子还围成了爱心。根据这些反复出现的图案，把叶尖用作点击点，橘子切面用作等待标志。棒棒糖款把糖棒尖端朝向左上，保留食指、文本竖线、准星和调整大小的箭头。暂无可靠的官方食物偏好资料，这两款只作为造型设计。
 
