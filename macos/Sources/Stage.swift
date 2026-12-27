@@ -14,6 +14,7 @@ final class StageView: NSView {
     private weak var follower: Follower?
     private var background = 0
     private var appearanceKey = ""
+    private var lastLayout = NSSize.zero
     private var target: NSPoint { NSPoint(x: bounds.midX.rounded(), y: (bounds.midY+8).rounded()) }
     override init(frame: NSRect) {
         super.init(frame: frame)
@@ -65,7 +66,10 @@ final class StageView: NSView {
             NotificationCenter.default.addObserver(self, selector: #selector(leave), name: NSWindow.didResignKeyNotification, object: window)
         } else { leave() }
     }
-    override func layout() { super.layout(); arrange() }
+    override func layout() {
+        super.layout()
+        if lastLayout != bounds.size { lastLayout = bounds.size; arrange() }
+    }
     private func arrange() {
         let hero = min(212, min(bounds.width - 42, bounds.height - 46))
         let large = max(side,hero)

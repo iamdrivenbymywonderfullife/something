@@ -8,7 +8,7 @@ if [[ "${1:-}" = "--test" ]]; then
     echo "Swift compile $(uname -m)"
     xcrun swiftc "${flags[@]}" -D STUDIO_TEST -target "$(uname -m)-apple-macos12.0" Sources/*.swift Tests/Window.swift -o build/check-window
     echo "Swift compilation complete"
-    ./build/check-window
+    python3 -u Tests/check_window.py
     exit 0
 fi
 base="build/动态鼠标.app"

@@ -41,6 +41,7 @@ import SwiftUI
             throw StudioError.invalid("No window")
         }
         try expect(studio.plan.size == 95 && studio.plan.role == "bear" && !studio.active, "Initial preview")
+        print("Waiting for decoded thumbnails")
         await wait(1.4)
         let avatars = children(view).compactMap { $0 as? AnimatedView }
         let stages = children(view).compactMap { $0 as? StageView }

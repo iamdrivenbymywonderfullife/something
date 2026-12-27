@@ -52,7 +52,7 @@ jobs:
         run: |
           set -o pipefail
           if ! bash macos/build.sh --test 2>&1 | tee "$RUNNER_TEMP/window.log"; then
-            head -50 "$RUNNER_TEMP/window.log" | while IFS= read -r message; do echo "::error::$message"; done
+            head -88 "$RUNNER_TEMP/window.log" | while IFS= read -r message; do echo "::error::$message"; done
             exit 1
           fi
           echo "::notice::$(tail -1 "$RUNNER_TEMP/window.log") on $(uname -m), $(sw_vers -productVersion)"

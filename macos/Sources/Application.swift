@@ -18,12 +18,21 @@ import SwiftUI
             NSApp.terminate(nil)
         }
     }
+    private func stage(_ message: String) {
+        #if STUDIO_TEST
+        print(message)
+        #endif
+    }
     func open(root: URL, settings: UserDefaults?) throws {
+        stage("Read verified library")
         let data = try Library(root: root)
+        stage("Initialize cursor detection")
         let studio = Studio(data, settings: settings)
         self.studio = studio
         studio.didChangeSession = { [weak self] in self?.refreshMenuBar() }
+        stage("Set up application menu")
         makeMenus()
+        stage("Window and appearance")
         let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 1110,height: 760),
             styleMask: [.titled,.closable,.miniaturizable,.resizable], backing: .buffered, defer: false)
         window.title = "动态鼠标  ·  自嘲熊与水豚噜噜"
@@ -31,13 +40,18 @@ import SwiftUI
         window.appearance = NSAppearance(named: .aqua)
         window.isReleasedWhenClosed = false
         window.isRestorable = false
+        stage("Create SwiftUI interface")
         window.contentView = NSHostingView(rootView: HomeView(studio: studio))
+        stage("Set visible bounds")
         let display = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1200,height: 850)
         window.setContentSize(NSSize(width: min(1110,max(938,display.width-36)), height: min(760,max(650,display.height-52))))
         window.delegate = self
         self.window = window
+        stage("Center window")
         window.center()
-        bringForward()
+        stage("Display window")
+        window.makeKeyAndOrderFront(nil)
+        stage("Window is ready")
     }
     private func makeMenus() {
         let main = NSMenu()
