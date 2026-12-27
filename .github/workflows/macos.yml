@@ -3,7 +3,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'macos/**'
+      - 'macos/Sources/**'
+      - 'macos/Tests/**'
+      - 'macos/*.sh'
+      - 'macos/prepare.py'
+      - 'macos/Info.plist'
+      - 'macos/Tips/**'
+      - 'macos/Pointer.icns'
+      - 'macos/Header.png'
       - '.github/workflows/macos.yml'
       - 'large/**'
   workflow_dispatch:
@@ -16,7 +23,7 @@ jobs:
       matrix:
         os: [macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
