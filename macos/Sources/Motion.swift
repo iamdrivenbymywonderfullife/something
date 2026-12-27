@@ -5,7 +5,7 @@ import ImageIO
 
 final class Movie {
     let frames: [CGImage]
-    let keys: [NSNumber]
+    let starts: [Double]
     let duration: Double
     let cost: Int
 
@@ -15,7 +15,7 @@ final class Movie {
               CGImageSourceGetCount(source) == a.times.count else {
             throw StudioError.invalid("无法读取动图 \(a.id)。")
         }
-        var images: [CGImage] = [], stamps: [NSNumber] = []
+        var images: [CGImage] = [], stamps: [Double] = []
         let total = Double(a.times.reduce(0, +))
         var ms = 0.0, memory = 0
         let options = [kCGImageSourceShouldCacheImmediately: true] as CFDictionary
@@ -25,34 +25,67 @@ final class Movie {
                 throw StudioError.invalid("\(a.id) 的第 \(i+1) 帧无效。")
             }
             images.append(frame)
-            stamps.append(NSNumber(value: ms / total))
+            stamps.append(ms / 1000)
             ms += Double(a.times[i])
             memory += frame.height * frame.bytesPerRow
             if still { break }
         }
         frames = images
-        keys = stamps
+        starts = stamps
         duration = total / 1000
         cost = memory
     }
 
-    func show(on layer: CALayer) {
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        layer.removeAnimation(forKey: "frames")
-        layer.contents = frames.first
-        layer.contentsGravity = .resizeAspect
-        if frames.count > 1 {
-            let animation = CAKeyframeAnimation(keyPath: "contents")
-            animation.values = frames
-            animation.keyTimes = keys
-            animation.duration = duration
-            animation.calculationMode = .discrete
-            animation.repeatCount = .infinity
-            animation.isRemovedOnCompletion = true
-            layer.add(animation, forKey: "frames")
+    func sample(at time: TimeInterval) -> (frame: Int, delay: TimeInterval) {
+        let t = max(0,time).truncatingRemainder(dividingBy: duration)
+        var lo = 0, hi = starts.count
+        while hi - lo > 1 {
+            let mid = (lo + hi) >> 1
+            if starts[mid] <= t { lo = mid } else { hi = mid }
         }
-        CATransaction.commit()
+        return (lo, (hi < starts.count ? starts[hi] : duration) - t)
+    }
+}
+
+// Schedule just the next original frame boundary. A delayed main loop skips ahead instead of accumulating drift.
+@MainActor final class FramePlayer {
+    private let layer: CALayer
+    private var movie: Movie?
+    private var start: TimeInterval = 0
+    private var timer: Timer?
+    private(set) var index = -1
+    private var generation = 0
+    init(layer: CALayer) { self.layer = layer }
+    func play(_ movie: Movie?) {
+        timer?.invalidate(); timer = nil
+        self.movie = movie
+        generation += 1
+        start = CACurrentMediaTime()
+        index = -1
+        step()
+    }
+    private func step() {
+        let now = CACurrentMediaTime()
+        let tick = movie?.sample(at: now-start)
+        let newIndex = tick?.frame ?? -1
+        if newIndex != index || movie == nil {
+            index = newIndex
+            CATransaction.begin(); CATransaction.setDisableActions(true)
+            layer.contents = movie.map { $0.frames[newIndex] }
+            CATransaction.commit()
+        }
+        guard let clip = movie, clip.frames.count > 1, let next = tick else { return }
+        let token = generation
+        let delay = max(0.002,next.delay)
+        let timer = Timer(fire: Date().addingTimeInterval(delay), interval: 0, repeats: false) { [weak self] _ in
+            DispatchQueue.main.async {
+                guard let self = self, self.generation == token else { return }
+                self.step()
+            }
+        }
+        timer.tolerance = 0.002
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
     }
 }
 
@@ -106,6 +139,8 @@ final class AnimatedView: NSView {
     private var request = ""
     private var generation = 0
     private let content = CALayer()
+    private lazy var player = FramePlayer(layer: content)
+    private var movie: Movie?
     override init(frame: NSRect) {
         super.init(frame: frame)
         wantsLayer = true
@@ -129,19 +164,32 @@ final class AnimatedView: NSView {
         request = key
         generation += 1
         let ticket = generation
-        content.removeAllAnimations()
-        content.contents = nil
+        movie = nil
+        player.play(nil)
         guard id != "-" else { return }
         store.load(id, still: still) { [weak self] movie in
             guard let view = self, view.generation == ticket else { return }
-            movie?.show(on: view.content)
+            view.movie = movie
+            view.updatePlayback()
         }
+    }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        NotificationCenter.default.removeObserver(self, name: NSWindow.didChangeOcclusionStateNotification, object: nil)
+        if let win = window {
+            NotificationCenter.default.addObserver(self, selector: #selector(updatePlayback), name: NSWindow.didChangeOcclusionStateNotification, object: win)
+        }
+        updatePlayback()
+    }
+    @objc func updatePlayback() {
+        let visible = window.map { $0 is PointerPanel ? $0.isVisible : $0.occlusionState.contains(.visible) } ?? false
+        player.play(visible ? movie : nil)
     }
     func clear() {
         generation += 1
         request = ""
-        content.removeAllAnimations()
-        content.contents = nil
+        movie = nil
+        player.play(nil)
     }
     var hasImage: Bool { content.contents != nil }
 }

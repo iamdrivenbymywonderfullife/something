@@ -140,6 +140,7 @@ final class Decoration: NSView {
     }
     func clear() { shown = ""; avatar.clear(); mark.image = nil }
     var hasImage: Bool { avatar.hasImage }
+    func refreshPlayback() { avatar.updatePlayback() }
 }
 
 final class PointerPanel: NSPanel {
@@ -224,7 +225,7 @@ final class PointerPanel: NSPanel {
         pinned = fixedSlot
         if let seconds = duration {
             until = Date().addingTimeInterval(seconds)
-            let timer = Timer(timeInterval: seconds, target: self, selector: #selector(timeUp), userInfo: nil, repeats: false)
+            let timer = Timer(fireAt: Date().addingTimeInterval(seconds), interval: 0, target: self, selector: #selector(timeUp), userInfo: nil, repeats: false)
             RunLoop.main.add(timer, forMode: .common)
             expireTimer = timer
         }
@@ -233,7 +234,7 @@ final class PointerPanel: NSPanel {
         schedule(1/60)
         tick()
     }
-    private func hide() { if visible { panel.orderOut(nil); visible = false } }
+    private func hide() { if visible { panel.orderOut(nil); art.refreshPlayback(); visible = false } }
     @objc private func timeUp() { guard active else { return }; stop(); expired?() }
     func stop() {
         ticker?.invalidate(); ticker = nil
@@ -264,6 +265,6 @@ final class PointerPanel: NSPanel {
         let frame = CGRect(origin: origin, size: CGSize(width: side, height: side))
         art.update(plan, slot: slot, store: store, withMark: true)
         if frame != lastFrame { panel.setFrame(frame, display: false); lastFrame = frame }
-        if !visible { panel.orderFrontRegardless(); visible = true }
+        if !visible { panel.orderFrontRegardless(); art.refreshPlayback(); visible = true }
     }
 }

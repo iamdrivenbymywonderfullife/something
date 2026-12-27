@@ -70,8 +70,16 @@ struct EngineTests {
         }
         let layer = CALayer()
         guard let clip = store.read("L083") else { throw StudioError.invalid("Movie decoding failed") }
-        clip.show(on: layer)
-        try expect(clip.frames.count == 200 && layer.animation(forKey: "frames") != nil && clip.keys[0].doubleValue == 0 && clip.keys.last!.doubleValue < 1, "APNG layer")
+        let player = FramePlayer(layer: layer)
+        try expect(clip.frames.count == 200 && clip.starts.first == 0 && clip.starts.last! < clip.duration, "APNG timing")
+        for (i,t) in clip.starts.enumerated() { try expect(clip.sample(at: t + 0.0001).frame == i, "Unexpected frame at index \(i)") }
+        try expect(clip.sample(at: clip.duration + 0.001).frame == 0, "Loop timing")
+        player.play(clip)
+        try expect(player.index == 0 && layer.contents != nil, "First frame missing")
+        RunLoop.main.run(until: Date().addingTimeInterval(0.22))
+        try expect(player.index > 0 && (layer.contents as AnyObject?) === clip.frames[player.index], "Frame did not advance")
+        player.play(nil)
+        try expect(layer.contents == nil, "Player did not stop")
         var correct = 0
         for (i, standard) in PointerReader.standards.enumerated() {
             if reader.recognize(standard) == i { correct += 1 }
@@ -90,7 +98,7 @@ struct EngineTests {
         follower.start(test.lulu, fixedSlot: 3, duration: 0.10)
         follower.start(test.lulu, fixedSlot: 2, duration: nil)
         RunLoop.main.run(until: Date().addingTimeInterval(0.25))
-        try expect(follower.active && follower.current == 2 && follower.panel.isVisible, "Incorrect timer or panel visibility")
+        try expect(follower.active && follower.current == 2 && follower.panel.isVisible && follower.art.hasImage, "Incorrect timer or panel visibility")
         follower.stop()
         try expect(!follower.active && !follower.panel.isVisible, "Manual restore")
         print("Passed \(tests) shared plans, \(boundaries) screen placements, \(correct)/12 AppKit cursors, animation, timed trial and stop")
