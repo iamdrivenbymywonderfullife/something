@@ -11,10 +11,14 @@ permissions:
   contents: read
 jobs:
   appkit:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803  # v6
         with:
           persist-credentials: false
           sparse-checkout: |
@@ -34,3 +38,12 @@ jobs:
             exit 1
           fi
           echo "::notice::$(tail -1 "$RUNNER_TEMP/media.log") on $(uname -m), $(sw_vers -productVersion)"
+      - name: Check AppKit cursors, switching, timing, import and screen edges
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! bash macos/test-engine.sh 2>&1 | tee "$RUNNER_TEMP/engine.log"; then
+            tail -55 "$RUNNER_TEMP/engine.log" | while IFS= read -r message; do echo "::error::$message"; done
+            exit 1
+          fi
+          echo "::notice::$(tail -1 "$RUNNER_TEMP/engine.log") on $(uname -m), $(sw_vers -productVersion)"
