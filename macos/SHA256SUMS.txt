@@ -1,1 +1,1 @@
-f1fef0bd98d00e61d22b3aab9a2f5e9f630b3228778a8e46e89503869dadeb7a  animated-pointer-macos-1.0.0.zip
+1aadeabd3e6db1616b066ab2d8f37f9b1136400239e068071cc8fea44bbb5919  animated-pointer-macos-1.1.0.zip

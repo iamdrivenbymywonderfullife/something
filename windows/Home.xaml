@@ -2,7 +2,7 @@
  <Grid Background="{DynamicResource Canvas}"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
  <Border x:Name="Top" Background="White" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="22,11">
   <DockPanel LastChildFill="True">
-   <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><Button x:Name="Import" Style="{DynamicResource Quiet}" Content="导入方案" ToolTip="粘贴网页分享链接或 12 项清单"/><Button x:Name="Share" Style="{DynamicResource Quiet}" Content="复制方案链接"/><Button x:Name="Export" Style="{DynamicResource Quiet}" Content="导出光标" ToolTip="导出包含 .ani 光标、方案清单和来源的 ZIP"/><Border Background="{DynamicResource Line}" Width="1" Height="18" Margin="7,0"/><Button x:Name="Help" Style="{DynamicResource Quiet}" Content="使用说明"/></StackPanel>
+   <StackPanel Orientation="Horizontal" DockPanel.Dock="Right"><Button x:Name="Import" Style="{DynamicResource Quiet}" Content="导入方案" ToolTip="粘贴网页分享链接或 15 项清单，兼容旧版 12 项"/><Button x:Name="Share" Style="{DynamicResource Quiet}" Content="复制方案链接"/><Button x:Name="Export" Style="{DynamicResource Quiet}" Content="导出光标" ToolTip="导出包含 .ani 光标、方案清单和来源的 ZIP"/><Border Background="{DynamicResource Line}" Width="1" Height="18" Margin="7,0"/><Button x:Name="Help" Style="{DynamicResource Quiet}" Content="使用说明"/></StackPanel>
    <StackPanel Orientation="Horizontal"><Image x:Name="Logo" Width="34" Height="34"/><TextBlock Text="动态鼠标" FontSize="20" FontWeight="Bold" Margin="11,0,14,0"/><Border x:Name="Pill" Style="{DynamicResource RoundChip}"><TextBlock x:Name="StateText" Text="仅预览" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/></Border></StackPanel>
   </DockPanel>
  </Border>
@@ -24,7 +24,7 @@
   <Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <DockPanel Margin="1,0,0,6"><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button x:Name="Undo" Style="{DynamicResource Quiet}" Content="撤销" ToolTip="撤销选图或样式更改  Ctrl+Z"/><Button x:Name="Reset" Style="{DynamicResource Quiet}" Content="恢复初选"/></StackPanel>
    <StackPanel Orientation="Horizontal"><TextBlock Text="鼠标状态" FontSize="17" FontWeight="Bold"/><TextBlock x:Name="Count" Style="{DynamicResource SecondaryText}" Margin="11,2,0,0"/></StackPanel></DockPanel>
-   <UniformGrid Grid.Row="1" Rows="4" Columns="3" Margin="-4,-4,-4,-4" x:Name="Tiles"/>
+   <UniformGrid Grid.Row="1" Rows="5" Columns="3" Margin="-4,-4,-4,-4" x:Name="Tiles"/>
   </Grid>
   <Border x:Name="Side" Grid.Column="2" Style="{DynamicResource Frame}" Padding="15,14,15,14"><Grid>
    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="92"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>

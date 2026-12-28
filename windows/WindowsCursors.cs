@@ -29,7 +29,8 @@ namespace AnimatedPointer {
         [DllImport("user32.dll")]static extern IntPtr LoadCursorW(IntPtr module,IntPtr id);
         internal static readonly Dictionary<string,uint> Ids=new Dictionary<string,uint>{
             {"Arrow",32512},{"IBeam",32513},{"Hand",32649},{"UpArrow",32516},{"No",32648},{"Help",32651},
-            {"AppStarting",32650},{"Crosshair",32515},{"NWPen",32631},{"Wait",32514},{"SizeNWSE",32642},{"SizeAll",32646}};
+            {"AppStarting",32650},{"Crosshair",32515},{"NWPen",32631},{"Wait",32514},{"SizeNWSE",32642},{"SizeAll",32646},
+            {"SizeNS",32645},{"SizeWE",32644},{"SizeNESW",32643}};
         internal static uint Dpi {get {try {uint d=GetDpiForSystem();return d<72?96:d;}catch(EntryPointNotFoundException){return 96;}}}
         internal static int Side(int size){return Math.Max(32,Math.Min(256,(int)Math.Round(size*Dpi/96.0,MidpointRounding.AwayFromZero)));}
         internal static IntPtr Shared(string name){return LoadCursorW(IntPtr.Zero,new IntPtr(Ids[name]));}
@@ -107,7 +108,7 @@ namespace AnimatedPointer {
             if(p.Count==0)throw new InvalidOperationException("没有要替换的状态，请先选择动图。");
             var result=new Prepared();
             try {
-                for(int i=0;i<12;i++){
+                for(int i=0;i<f.steps.Length;i++){
                     if(p.picks[i]=="-")continue;
                     var cur=render.Compile(f,p,i,side);var h=Native.Open(cur);
                     result.Handles.Add(new KeyValuePair<string,CursorHandle>(cur.Slot.win,h));Native.Verify(cur,h);

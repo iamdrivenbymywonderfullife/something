@@ -36,9 +36,10 @@ namespace AnimatedPointer {
             using(var home=new Home(c,desktop,true)){
                 Console.WriteLine("WPF window resources and controls loaded");
                 foreach(var flavor in new[]{"bear","orange","candy"}){
-                    var t=Stopwatch.StartNew();home.BuildTest(flavor=="bear"?"bear":"lulu",flavor,flavor=="candy"?2:0,95,flavor=="candy"?"Dark":"Light");
+                    var t=Stopwatch.StartNew();home.BuildTest(flavor=="bear"?"bear":"lulu",flavor,flavor=="candy"?14:flavor=="orange"?12:13,95,flavor=="candy"?"Dark":"Light");
                     while(!home.LoadedForTest&&t.ElapsedMilliseconds<10000)Pump(50);
                     Console.WriteLine("Preview "+flavor+" in "+t.ElapsedMilliseconds+" ms");Must(home.LoadedForTest,"Missing stage: "+home.Label("Message").Text);
+                    Must(home.Label("Count").Text=="已选 15 / 15 项","slot total");
                     Pump(550);home.Compact(false);Board(home.Win,1128,721,"ui-"+flavor);home.Compact(true);Board(home.Win,892,532,"compact-"+flavor);
                 }
                 home.TestChanges();

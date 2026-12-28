@@ -18,7 +18,7 @@ using Forms=System.Windows.Forms;
 namespace AnimatedPointer {
     sealed partial class Home:View,IDisposable {
         readonly Catalog catalog;readonly Preferences prefs;readonly Render render;readonly DesktopSession session;
-        readonly bool testing;readonly Image[] art=new Image[12];readonly Button[] cells=new Button[12];readonly TextBlock[] subtitles=new TextBlock[12];
+        readonly bool testing;readonly Image[] art=new Image[Catalog.StateCount];readonly Button[] cells=new Button[Catalog.StateCount];readonly TextBlock[] subtitles=new TextBlock[Catalog.StateCount];
         readonly int[] indices=new int[2];readonly Playback playback=new Playback();readonly Border stage;readonly Image hero;
         readonly DispatcherTimer debounce=new DispatcherTimer(),seconds=new DispatcherTimer(),saveTimer=new DispatcherTimer();
         readonly Stack<Profile> bearUndo=new Stack<Profile>(),luluUndo=new Stack<Profile>();
@@ -79,7 +79,7 @@ namespace AnimatedPointer {
         }
         void MakeCards(){
             var parent=Get<UniformGrid>("Tiles");
-            for(int i=0;i<12;i++){
+            for(int i=0;i<cells.Length;i++){
                 int k=i;var s=F.steps[k];var button=Tile(s.name);var grid=new Grid{ClipToBounds=true};
                 grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(.94,GridUnitType.Star)});
                 grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1.02,GridUnitType.Star)});
@@ -126,10 +126,10 @@ namespace AnimatedPointer {
             if(themeId!=P.style){Theme(P.style);themeId=P.style;SetBackground(currentBackground);}
             UpdateSize();bool bear=prefs.current=="bear";
             Toggle("Bear",bear);Toggle("Lulu",!bear);Show("Original",bear);Show("Flavors",!bear);Toggle("Orange",P.style=="orange");Toggle("Candy",P.style=="candy");
-            Label("Count").Text="已选 "+P.Count+" / 12 项";
+            Label("Count").Text="已选 "+P.Count+" / "+F.steps.Length+" 项";
             Btn("Undo").IsEnabled=UndoSet.Count>0;Btn("Reset").IsEnabled=P.style!=F.DefaultStyle||!F.steps.Select(t=>t.pick).SequenceEqual(P.picks);
             var active=P.Copy();var family=F;
-            for(int i=0;i<12;i++){
+            for(int i=0;i<cells.Length;i++){
                 string key=active.picks[i];var s=family.steps[i];bool keep=key=="-";
                 subtitles[i].Text=keep?"保留原样":key;
                 cells[i].ToolTip=s.name+" · "+(keep?"系统原指针":family.byId[key].title)+"\n单击预览，双击换表情";
@@ -137,7 +137,7 @@ namespace AnimatedPointer {
                 art[i].Source=render.Display(key,active,s,100,true).Frames[0];
             }
             Focus(Index);Status();
-            for(int i=0;i<12;i++)if(active.picks[i]!="-")AnimateTile(family,active,i,appLoad.Token);
+            for(int i=0;i<cells.Length;i++)if(active.picks[i]!="-")AnimateTile(family,active,i,appLoad.Token);
         }
         async void AnimateTile(Family f,Profile p,int index,CancellationToken token){
             try{
@@ -146,7 +146,7 @@ namespace AnimatedPointer {
                 if(!token.IsCancellationRequested&&!disposed)playback.Track(art[index],m);
             }catch(OperationCanceledException){}catch(Exception ex){if(!token.IsCancellationRequested)Note(ex.Message);}
         }
-        void Focus(int k){if(busy)return;Index=k;for(int i=0;i<12;i++)cells[i].Tag=i==k?"on":"off";LoadHero();}
+        void Focus(int k){if(busy)return;Index=k;for(int i=0;i<cells.Length;i++)cells[i].Tag=i==k?"on":"off";LoadHero();}
         int WindowPixels(){var source=PresentationSource.FromVisual(Win);return source==null?Native.Side(P.size):Math.Max(32,Math.Min(256,(int)Math.Round(P.size*source.CompositionTarget.TransformToDevice.M11,MidpointRounding.AwayFromZero)));}
         void ResetCursor(){stage.ClearValue(FrameworkElement.CursorProperty);ready=false;if(live!=null){live.Dispose();live=null;}}
         async void LoadHero(){

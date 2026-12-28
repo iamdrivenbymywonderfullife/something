@@ -7,8 +7,8 @@ using System.Windows.Threading;
 [assembly: AssemblyTitle("动态鼠标")]
 [assembly: AssemblyDescription("自嘲熊与水豚噜噜 · Windows 动态指针预览与切换")]
 [assembly: AssemblyProduct("动态鼠标")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 namespace AnimatedPointer {
     static class Program {

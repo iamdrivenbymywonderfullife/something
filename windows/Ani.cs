@@ -69,7 +69,7 @@ namespace AnimatedPointer {
             try {
                 using(var disk=new FileStream(temporary,FileMode.CreateNew,FileAccess.Write,FileShare.None))using(var z=new ZipArchive(disk,ZipArchiveMode.Create,false,Encoding.UTF8)){
                     var list=new StringBuilder("顺序\t状态\t系统名称\t动图\t动作\t帧数\t热点 X\t热点 Y\t来源\r\n");
-                    for(int i=0;i<12;i++){
+                    for(int i=0;i<family.steps.Length;i++){
                         Slot slot=family.steps[i];string key=draft.picks[i];if(key=="-"){list.AppendLine(slot.n+"\t"+slot.name+"\t"+slot.win+"\t保留原样");continue;}
                         var a=family.byId[key];var item=render.Compile(family,draft,i,pixels);
                         using(var handle=Native.Open(item)){Native.Verify(item,handle);}
